@@ -24,7 +24,7 @@ fn combined_hash(first: Option<&[u8]>, second: Option<&[u8]>) -> Vec<u8> {
 
 #[derive(Debug)]
 pub struct MerkleTree {
-    elements: Vec<Vec<u8>>,
+    // elements: Vec<Vec<u8>>,
     element_index_map: HashMap<String, usize>,
     layers: Vec<Vec<Vec<u8>>>,
 }
@@ -48,7 +48,7 @@ impl MerkleTree {
         let layers = Self::build_layers(&elements);
 
         MerkleTree {
-            elements,
+            // elements,
             element_index_map,
             layers,
         }
