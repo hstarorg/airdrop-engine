@@ -1,13 +1,17 @@
 import { bufferToHex, keccak256 } from 'ethereumjs-util';
-import { MerkleTree } from './merkle-tree';
+import { MerkleTree } from './src/merkle-tree';
 
 function main() {
-  let elements = ['A', 'B', 'C', 'D'].map((x) => keccak256(Buffer.from(x)));
+  let elements = new Array(1000000)
+    .fill('A')
+    .map((x, i) => keccak256(Buffer.from(x + i)));
 
+  console.time('MerkleTree');
   let tree = new MerkleTree(elements, keccak256, bufferToHex);
-
   console.log('Root: ', tree.getHexRoot());
-  let proof = tree.getHexProof(keccak256(Buffer.from('A')));
+  console.timeEnd('MerkleTree');
+
+  let proof = tree.getHexProof(keccak256(Buffer.from('A0')));
   console.log('Proof for A: ', proof);
 }
 
