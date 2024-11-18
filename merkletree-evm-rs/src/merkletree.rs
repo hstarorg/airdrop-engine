@@ -1,3 +1,4 @@
+use rayon::prelude::*;
 use sha3::{Digest, Keccak256};
 use std::collections::HashMap;
 
@@ -7,17 +8,17 @@ pub fn keccak256(data: &[u8]) -> Vec<u8> {
     hasher.finalize().to_vec()
 }
 
-fn sort_and_concat(mut a: Vec<u8>, mut b: Vec<u8>) -> Vec<u8> {
-    if a > b {
-        std::mem::swap(&mut a, &mut b);
+fn sort_and_concat(a: &[u8], b: &[u8]) -> Vec<u8> {
+    if a <= b {
+        [a, b].concat()
+    } else {
+        [b, a].concat()
     }
-    [a, b].concat()
 }
 fn combined_hash(first: Option<&[u8]>, second: Option<&[u8]>) -> Vec<u8> {
     match (first, second) {
-        (Some(f), Some(s)) => keccak256(&sort_and_concat(f.to_vec(), s.to_vec())),
-        (Some(f), None) => f.to_vec(),
-        (None, Some(s)) => s.to_vec(),
+        (Some(f), Some(s)) => keccak256(&sort_and_concat(f, s)),
+        (Some(f), None) | (None, Some(f)) => f.to_vec(),
         _ => panic!("Both inputs cannot be None"),
     }
 }
@@ -31,29 +32,51 @@ pub struct MerkleTree {
 
 impl MerkleTree {
     pub fn new(mut elements: Vec<Vec<u8>>) -> Self {
-        // Sort elements
         elements.sort();
-
-        // Deduplicate elements
         elements.dedup();
 
-        // Create a map from element to its index
         let element_index_map = elements
             .iter()
             .enumerate()
             .map(|(i, el)| (hex::encode(el), i))
             .collect();
 
-        // Build layers
         let layers = Self::build_layers(&elements);
 
         MerkleTree {
-            // elements,
             element_index_map,
             layers,
         }
     }
 
+    // normal version
+    fn build_layers_old(elements: &[Vec<u8>]) -> Vec<Vec<Vec<u8>>> {
+        if elements.is_empty() {
+            panic!("Empty tree is not allowed");
+        }
+
+        let mut layers = vec![elements.to_vec()];
+        while layers.last().unwrap().len() > 1 {
+            let prev_layer = layers.last().unwrap();
+            let mut next_layer = Vec::with_capacity((prev_layer.len() + 1) / 2);
+
+            for chunk in prev_layer.chunks(2) {
+                let hash = combined_hash(
+                    Some(&chunk[0]),
+                    if chunk.len() > 1 {
+                        Some(&chunk[1])
+                    } else {
+                        None
+                    },
+                );
+                next_layer.push(hash);
+            }
+            layers.push(next_layer);
+        }
+        layers
+    }
+
+    // Parallel optimization
     fn build_layers(elements: &[Vec<u8>]) -> Vec<Vec<Vec<u8>>> {
         if elements.is_empty() {
             panic!("Empty tree is not allowed");
@@ -61,10 +84,9 @@ impl MerkleTree {
 
         let mut layers = vec![elements.to_vec()];
         while layers.last().unwrap().len() > 1 {
-            let next_layer = layers
-                .last()
-                .unwrap()
-                .chunks(2)
+            let prev_layer = layers.last().unwrap();
+            let next_layer: Vec<Vec<u8>> = prev_layer
+                .par_chunks(2)
                 .map(|chunk| {
                     combined_hash(
                         Some(&chunk[0]),

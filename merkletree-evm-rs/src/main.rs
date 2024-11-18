@@ -1,17 +1,35 @@
 use merkletree_evm_rs::merkletree::{keccak256, MerkleTree};
+use std::time::Instant;
 
 fn main() {
-    let elements = vec![
-        keccak256(b"A"),
-        keccak256(b"B"),
-        keccak256(b"C"),
-        keccak256(b"D"),
-    ];
+    // let elements = vec![
+    //     keccak256(b"A"),
+    //     keccak256(b"B"),
+    //     keccak256(b"C"),
+    //     keccak256(b"D"),
+    // ];
 
+    let mut elements: Vec<Vec<u8>> = vec![];
+    for i in 0..=999999 {
+        // 拼接 "A" 和数字的字节表示
+        let mut input = b"A".to_vec(); // 将字节字符串转为 Vec<u8>
+        input.extend(i.to_string().as_bytes()); // 拼接数字的字节表示
+
+        // 计算 keccak256 哈希
+        elements.push(keccak256(&input).to_vec());
+    }
+
+    // 开始计时
+    let start = Instant::now();
     let tree = MerkleTree::new(elements);
 
     println!("Root: {}", tree.get_hex_root());
-    let proof = tree.get_hex_proof(&keccak256(b"A"));
+
+    // 计算并打印耗时
+    let duration = start.elapsed();
+    println!("Execution time: {:.2?}", duration);
+
+    let proof = tree.get_hex_proof(&keccak256(b"A1"));
     println!("Proof for A: {:?}", proof);
 }
 
