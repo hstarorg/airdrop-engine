@@ -49,3 +49,7 @@ for (let i = 0; i < 100000; i++) {
 console.timeEnd('MerkleTreeProof');
 
 console.log('Root: ', root, 'Proof: ', proof);
+
+// Count: 10,000
+// MerkleTree: 230.037ms
+// MerkleTreeProof: 28.229s

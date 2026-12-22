@@ -4,4 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+anyhow = "1.0.93"
+num-bigint = "0.4.6"
 tonlib-core = "0.20.3"
+hex = "0.4.3"

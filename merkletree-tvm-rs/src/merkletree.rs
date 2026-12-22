@@ -1,6 +1,4 @@
-use tonlib_core::{
-    cell::{dict::{KeyReader, ValReader}}
-}
+use tonlib_core::cell::dict::{KeyReader, ValReader};
 
 #[derive(Debug)]
 pub struct MerkleTree {
@@ -9,8 +7,8 @@ pub struct MerkleTree {
     // layers: Vec<Vec<Vec<u8>>>,
 }
 
-impl MerkleTree {
-    pub fn new(mut elements: Vec<Vec<u8>>) -> Self {
-        let v = KeyReader
-    }
-}
+// impl MerkleTree {
+//     pub fn new(mut elements: Vec<Vec<u8>>) -> Self {
+//         // let v = KeyReader
+//     }
+// }
